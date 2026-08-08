@@ -1,6 +1,6 @@
-# Hackathon Submission Draft
+# Hackathon Submission Record
 
-> Status: submission draft. The CockroachDB memory layer, AWS deployment, and public browser demo are live with synthetic data. The remaining gate is a public under-three-minute video that shows the deployed path.
+> Status: submitted to Devpost on 2026-07-19; awaiting judging. As of 2026-08-08, results have not been announced. Registration closes 2026-08-18, judging runs 2026-08-19 through 2026-09-15, and results are expected on 2026-09-21. No award or result is claimed; awaiting the scheduled outcome is not a failure.
 
 ![FlowGrid Memory Runtime architecture](assets/runtime-architecture.svg)
 
