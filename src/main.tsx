@@ -6,6 +6,11 @@ import { applyConversionEvidence, createDemoState, proposeKolRevision, resume } 
 import "./styles.css";
 
 const authorityLabel: Record<Authority, string> = { high: "Human-confirmed", medium: "Reviewed", low: "Inferred" };
+const currentActionLabel = {
+  current: "Safe to continue",
+  needs_reconciliation: "Stop and reconcile",
+  not_defined: "No action defined",
+} as const;
 
 function App() {
   const [state, setState] = useState<RuntimeState>(createDemoState);
@@ -42,7 +47,7 @@ function App() {
       </header>
 
       <section className="thesis">
-        <p>Most agent memory retrieves what was said. This runtime decides what is still authorized to change the project.</p>
+        <p>Most agent memory retrieves what was said. This runtime decides what is still authorized to change the project, then compiles one safe action for the next agent.</p>
       </section>
 
       <section className="stage" aria-label="Demo controls">
@@ -59,6 +64,25 @@ function App() {
           <button disabled={!resumed || pending || applied} onClick={() => setState(proposeKolRevision)}>2. Request KOL change</button>
           <button disabled={!pending || applied} onClick={() => setState(applyConversionEvidence)}>3. Add conversion evidence</button>
         </div>
+      </section>
+
+      <section className={`continuation-gate ${state.currentAction.status}`} aria-label="Compiled continuation gate">
+        <div className="continuation-copy">
+          <div className="decision-head">
+            <p className="eyebrow">Compiled continuation gate</p>
+            <span className="status-pill">{currentActionLabel[state.currentAction.status]}</span>
+          </div>
+          <h2>{state.currentAction.action ?? (state.currentAction.status === "needs_reconciliation" ? "Do not continue until the memory state is reconciled." : "No executable action is available.")}</h2>
+          <p>{state.currentAction.reason}</p>
+        </div>
+        <dl className="continuation-evidence">
+          <dt>Source decision</dt>
+          <dd>{state.currentAction.sourceDecisionId ?? "None"}</dd>
+          <dt>Evidence</dt>
+          <dd>{state.currentAction.sourceIds.join(", ") || "None"}</dd>
+          <dt>Blocked revisions</dt>
+          <dd>{state.currentAction.blockedProposalIds.join(", ") || "None"}</dd>
+        </dl>
       </section>
 
       <section className="grid">
@@ -97,7 +121,7 @@ function App() {
         </article>
       </section>
 
-      <footer><span>Prototype scope: Frame · Decision · Proposed revision · Resume</span><span>No production data is used.</span></footer>
+      <footer><span>Prototype scope: Frame · Decision · Proposed revision · Continuation gate · Resume</span><span>No production data is used.</span></footer>
     </main>
   );
 }

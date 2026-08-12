@@ -2,7 +2,11 @@
 
 ## Live endpoint
 
-`https://ie23uv52be.execute-api.us-east-1.amazonaws.com/demo/runtime/`
+`https://ie23uv52be.execute-api.us-east-1.amazonaws.com/demo/runtime/?project=smoke-1784397663751`
+
+The API is project-scoped. The bare route returns `Project not found`; it is not
+a health endpoint. The public browser build supplies the verified synthetic
+project ID above.
 
 ## Public browser demo
 

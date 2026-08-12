@@ -1,3 +1,5 @@
+import type { CurrentAction } from "../shared/current-action.mjs";
+
 export type Authority = "high" | "medium" | "low";
 export type DecisionStatus = "confirmed" | "superseded";
 export type ProposalStatus = "pending" | "applied";
@@ -43,4 +45,5 @@ export interface RuntimeState {
   decisions: Decision[];
   proposals: ProposedRevision[];
   auditEvents: AuditEvent[];
+  currentAction: CurrentAction;
 }

@@ -1,4 +1,5 @@
 import type { AuditEvent, Decision, RuntimeState, SourceEvent } from "./domain";
+import { compileCurrentAction } from "../shared/current-action.mjs";
 
 const timestamp = "2026-07-18T09:00:00Z";
 
@@ -21,34 +22,34 @@ export function createDemoState(): RuntimeState {
     sourceIds: ["S-001"],
   };
 
-  return {
+  return withCurrentAction({
     projectSlug: "local-demo",
-    frame: "Launch a seasonal game update by prioritizing returning-player activation.",
+    frame: "Continue returning-player activation under D-001; do not start KOL-heavy promotion without qualifying conversion evidence.",
     sources: [source("S-001", "conversation", "Human owner confirmed the launch strategy and budget boundary.")],
     decisions: [initialDecision],
     proposals: [],
     auditEvents: [audit("A-001", "created", "Agent A committed D-001 with its rationale and reversal condition.")],
-  };
+  });
 }
 
 export function resume(state: RuntimeState): RuntimeState {
-  if (state.auditEvents.some((event) => event.action === "resumed")) return state;
+  if (state.auditEvents.some((event) => event.action === "resumed")) return withCurrentAction(state);
 
-  return {
+  return withCurrentAction({
     ...state,
     auditEvents: [...state.auditEvents, audit("A-002", "resumed", "Agent B loaded the active frame, confirmed decisions, and pending revisions.")],
-  };
+  });
 }
 
 export function proposeKolRevision(state: RuntimeState): RuntimeState {
-  if (state.proposals.some((proposal) => proposal.id === "P-001")) return state;
+  if (state.proposals.some((proposal) => proposal.id === "P-001")) return withCurrentAction(state);
 
   const existing = state.decisions.find((decision) => decision.id === "D-001");
   if (!existing || existing.status !== "confirmed") throw new Error("The protected decision is unavailable.");
 
   const request = source("S-002", "conversation", "User request: reconsider KOL investment for the launch.");
 
-  return {
+  return withCurrentAction({
     ...state,
     sources: [...state.sources, request],
     proposals: [
@@ -63,7 +64,7 @@ export function proposeKolRevision(state: RuntimeState): RuntimeState {
       },
     ],
     auditEvents: [...state.auditEvents, audit("A-003", "proposed", "Runtime created P-001 instead of overwriting D-001.")],
-  };
+  });
 }
 
 export function applyConversionEvidence(state: RuntimeState): RuntimeState {
@@ -84,8 +85,9 @@ export function applyConversionEvidence(state: RuntimeState): RuntimeState {
     sourceIds: ["S-002", "S-003"],
   };
 
-  return {
+  return withCurrentAction({
     ...state,
+    frame: "Run a measured KOL conversion campaign alongside reactivation under D-002.",
     sources: [...state.sources, evidence],
     decisions: [
       ...state.decisions.map((decision): Decision =>
@@ -97,5 +99,12 @@ export function applyConversionEvidence(state: RuntimeState): RuntimeState {
     ],
     proposals: state.proposals.map((candidate) => candidate.id === "P-001" ? { ...candidate, status: "applied", sourceIds: [...candidate.sourceIds, "S-003"] } : candidate),
     auditEvents: [...state.auditEvents, audit("A-004", "superseded", "One transaction applied D-002, linked evidence, and superseded D-001.")],
+  });
+}
+
+function withCurrentAction(state: Omit<RuntimeState, "currentAction"> | RuntimeState): RuntimeState {
+  return {
+    ...state,
+    currentAction: compileCurrentAction(state),
   };
 }

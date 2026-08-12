@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "eval:continuation": "node scripts/evaluate-continuation-gate.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:lambda": "vitest run lambda/decision-rules.test.mjs"

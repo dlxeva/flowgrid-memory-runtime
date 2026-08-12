@@ -1,3 +1,5 @@
+import { compileCurrentAction } from "../shared/current-action.mjs";
+
 const authorityBySource = {
   user_confirmed: "high",
   validated_evidence: "high",
@@ -31,7 +33,7 @@ export function createRuntimeSnapshot({ projectSlug, sources, judgments, propose
     }
   }
 
-  return {
+  const state = {
     projectSlug,
     frame: handoff?.active_frame ?? "No active handoff is recorded.",
     sources: sources.map((source) => ({
@@ -64,5 +66,10 @@ export function createRuntimeSnapshot({ projectSlug, sources, judgments, propose
       summary: `${event.event_type}: ${event.artifact_key}`,
       occurredAt: event.created_at,
     })),
+  };
+
+  return {
+    ...state,
+    currentAction: compileCurrentAction(state),
   };
 }

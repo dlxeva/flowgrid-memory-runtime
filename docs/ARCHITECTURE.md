@@ -12,6 +12,7 @@ source event
   -> inspect status, authority, rationale, and reversal condition
   -> write proposed revision when authority protects the active decision
   -> apply a superseding decision only when a human reviewer attests qualifying evidence
+  -> compile one source-backed current action, or stop for reconciliation
 ```
 
 ## Runtime snapshot contract
@@ -25,9 +26,22 @@ sources[]
 decisions[]
 proposals[]
 auditEvents[]
+currentAction
 ```
 
-`src/runtime.ts` produces this shape for the offline demo. `lambda/runtime-snapshot.mjs` maps CockroachDB rows to the same shape, including source references and supersession links. `src/cloud-runtime.ts` rejects incomplete remote responses before the UI renders them.
+`src/runtime.ts` produces this shape for the offline demo. `lambda/runtime-snapshot.mjs` maps CockroachDB rows to the same shape, including source references and supersession links. Both paths call the shared deterministic Continuation Gate. `src/cloud-runtime.ts` rejects incomplete remote responses before the UI renders them.
+
+## Continuation Gate
+
+`currentAction` is executable only when one confirmed judgment and the active handoff agree. The compiler returns one of three statuses:
+
+| Status | Meaning |
+| --- | --- |
+| `current` | One active confirmed judgment supports the handoff. Pending revisions are listed as blocked. |
+| `needs_reconciliation` | The ledger has conflicting active judgments, the handoff omits or misstates its source judgment, or a pending revision targets non-active state. |
+| `not_defined` | The runtime has no confirmed judgment or no usable handoff. |
+
+The result names the source decision, its source-event IDs, blocked proposal IDs, and the reason for acting or abstaining. It does not use an LLM and cannot promote a proposal.
 
 The browser stays offline by default. A deployed read-only endpoint is loaded only when `VITE_RUNTIME_API_URL` is configured; it is never given a CockroachDB connection URL. `GET` never creates a project or writes to the ledger. Unauthorized `POST` requests are rejected before a database connection is opened. Only an authenticated `initialize_demo` request may create the synthetic project.
 
@@ -57,6 +71,8 @@ The hackathon proof targets the existing CockroachDB Basic cluster on AWS Jakart
 ## Transaction boundary
 
 One revision transaction writes the proposed or superseding judgment, its evidence links, an embedding reference, updated handoff state, and an audit event. Embedding inference completes before the transaction; the resulting vector reference is committed with the lifecycle change.
+
+The Continuation Gate runs after those rows are read. This keeps action compilation deterministic while CockroachDB remains the durable source for judgments, revisions, provenance, and handoff state.
 
 ## Cloud implementation boundary
 

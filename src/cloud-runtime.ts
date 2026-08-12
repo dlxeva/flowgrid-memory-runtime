@@ -1,4 +1,5 @@
 import type { RuntimeState } from "./domain";
+import { compileCurrentAction, isCurrentAction } from "../shared/current-action.mjs";
 
 export const DEFAULT_RUNTIME_PROJECT_SLUG = "demo-launch";
 
@@ -8,7 +9,7 @@ export function resolveRuntimeProjectSlug(value?: string): string {
 
 function isRuntimeState(value: unknown): value is RuntimeState {
   if (!value || typeof value !== "object") return false;
-  const state = value as Partial<RuntimeState>;
+  const state = value as Omit<RuntimeState, "currentAction">;
   return typeof state.projectSlug === "string"
     && typeof state.frame === "string"
     && Array.isArray(state.sources)
@@ -21,7 +22,17 @@ export function parseRuntimeSnapshot(value: unknown): RuntimeState {
   if (!isRuntimeState(value)) {
     throw new Error("The cloud runtime returned an invalid snapshot.");
   }
-  return value;
+  const state = value as Omit<RuntimeState, "currentAction">;
+  const currentAction = ("currentAction" in value ? value.currentAction : undefined);
+
+  if (currentAction !== undefined && !isCurrentAction(currentAction)) {
+    throw new Error("The cloud runtime returned an invalid current action shape.");
+  }
+
+  return {
+    ...state,
+    currentAction: compileCurrentAction(state),
+  };
 }
 
 export async function loadCloudRuntime(apiUrl: string, projectSlug: string): Promise<RuntimeState> {

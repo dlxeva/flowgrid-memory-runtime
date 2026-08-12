@@ -12,11 +12,54 @@ const snapshot = {
 
 describe("cloud runtime contract", () => {
   it("accepts the runtime snapshot shared by Lambda and the browser", () => {
-    expect(parseRuntimeSnapshot(snapshot)).toMatchObject({ projectSlug: "hackathon-demo", frame: "D-002 is confirmed." });
+    const parsed = parseRuntimeSnapshot(snapshot);
+    expect(parsed).toMatchObject({
+      projectSlug: "hackathon-demo",
+      frame: "D-002 is confirmed.",
+    });
+    expect(parsed.currentAction).toMatchObject({
+      status: "current",
+      sourceDecisionId: "D-002",
+      action: "D-002 is confirmed.",
+      blockedProposalIds: [],
+    });
   });
 
   it("rejects an incomplete cloud response", () => {
     expect(() => parseRuntimeSnapshot({ frame: "missing lifecycle state" })).toThrow("invalid snapshot");
+  });
+
+  it("validates a provided currentAction shape", () => {
+    expect(() => parseRuntimeSnapshot({
+      ...snapshot,
+      currentAction: {
+        status: "current",
+        action: null,
+        sourceDecisionId: null,
+        sourceIds: [],
+        blockedProposalIds: [],
+      },
+    })).toThrow("invalid current action");
+  });
+
+  it("recompiles the gate instead of trusting a semantically stale remote action", () => {
+    const parsed = parseRuntimeSnapshot({
+      ...snapshot,
+      currentAction: {
+        status: "current",
+        action: "Follow D-999.",
+        sourceDecisionId: "D-999",
+        sourceIds: [],
+        blockedProposalIds: [],
+        reason: "Stale server output.",
+      },
+    });
+
+    expect(parsed.currentAction).toMatchObject({
+      status: "current",
+      sourceDecisionId: "D-002",
+      action: "D-002 is confirmed.",
+    });
   });
 
   it("uses the same deployed project by default while allowing an explicit demo override", () => {

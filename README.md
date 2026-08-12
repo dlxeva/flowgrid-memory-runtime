@@ -12,13 +12,16 @@ This repository provides a local, synthetic demo of the judgment lifecycle. It r
 2. Agent B resumes the project from its active frame and judgment ledger.
 3. A conflicting request creates a pending proposed revision, not an overwrite.
 4. Qualifying evidence applies the revision and preserves the supersession/audit chain.
+5. A deterministic Continuation Gate compiles one source-backed current action, or refuses to act when the handoff conflicts with the judgment ledger.
 
 - The browser demo runs the lifecycle locally with deterministic state transitions.
 - The CockroachDB Basic cluster contains the same synthetic schema, lifecycle data, and a live vector index.
 - The deployed Lambda runtime maps CockroachDB rows into the same read-only snapshot that the browser consumes. Its mutation token remains outside the browser build.
+- The browser and Lambda use the same Continuation Gate rules for current, blocked, and contradictory state.
 
 See [docs/VALIDATION.md](docs/VALIDATION.md) for the live database evidence and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the runtime contract.
 The deployed API evidence and cleanup boundary are in [docs/DEPLOYED_RUNTIME.md](docs/DEPLOYED_RUNTIME.md).
+The Continuation Gate contract and deterministic failure cases are in [docs/CONTINUATION_GATE.md](docs/CONTINUATION_GATE.md).
 
 ## Public demo
 
@@ -48,6 +51,7 @@ Run automated checks:
 ```bash
 npm test
 npm run build
+npm run eval:continuation
 ```
 
 ## Runtime architecture
@@ -60,6 +64,7 @@ Agent -> CockroachDB Managed MCP (read active frame and judgments)
 ```
 
 CockroachDB Vector Indexing retrieves related prior judgments. The Lambda runtime uses transactions to atomically write a proposed revision, evidence links, an embedding reference, updated handoff state, and an audit event.
+The Continuation Gate then checks that the handoff agrees with the sole active confirmed judgment. Pending revisions remain visible but cannot become action authority. A stale or contradictory handoff returns `needs_reconciliation` instead of an executable instruction.
 
 ## Deployed synthetic cloud demo
 

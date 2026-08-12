@@ -1,6 +1,6 @@
 # Hackathon Submission Record
 
-> Status: submitted to Devpost on 2026-07-19; awaiting judging. As of 2026-08-08, results have not been announced. Registration closes 2026-08-18, judging runs 2026-08-19 through 2026-09-15, and results are expected on 2026-09-21. No award or result is claimed; awaiting the scheduled outcome is not a failure.
+> Status: submitted to Devpost on 2026-07-19; awaiting judging. As of 2026-08-13, results have not been announced. Registration closes 2026-08-18, judging runs 2026-08-19 through 2026-09-15, and results are expected on 2026-09-21. No award or result is claimed; awaiting the scheduled outcome is not a failure.
 
 ![FlowGrid Memory Runtime architecture](assets/runtime-architecture.svg)
 
@@ -16,7 +16,7 @@ Agent memory that preserves what is still authorized to change a project.
 
 Long-running agents can retrieve context yet still mishandle project commitments: a new request can be treated as permission to overwrite an earlier human decision. FlowGrid Memory Runtime keeps a durable judgment lifecycle instead.
 
-Each confirmed judgment stores its rationale, reversal condition, source events, evidence links, and audit history. A conflicting request becomes a pending proposed revision. It cannot replace an active judgment until a human reviewer submits high-authority evidence and explicitly attests that it satisfies the recorded reversal condition. The runtime enforces that authorization boundary, preserves the previous judgment as superseded history, updates the handoff frame, and records the transition.
+Each confirmed judgment stores its rationale, reversal condition, source events, evidence links, and audit history. A conflicting request becomes a pending proposed revision. It cannot replace an active judgment until a human reviewer submits high-authority evidence and explicitly attests that it satisfies the recorded reversal condition. The runtime enforces that authorization boundary, preserves the previous judgment as superseded history, updates the handoff frame, and records the transition. A deterministic Continuation Gate then compiles one source-backed action for the next agent or refuses to act when the handoff and ledger conflict.
 
 The demo follows one compact lifecycle:
 
@@ -24,6 +24,7 @@ The demo follows one compact lifecycle:
 2. Agent B resumes the project and receives the active judgment and its boundary.
 3. A KOL request creates pending `P-001`, while `D-001` remains protected.
 4. Conversion evidence applies `P-001`, supersedes `D-001`, and confirms `D-002`.
+5. The Continuation Gate advances the executable action from `D-001` to `D-002`; contradictory fixtures return no action.
 
 The prototype uses only synthetic data. It does not import FlowGrid project ledgers, private conversations, customer data, or evaluation material.
 

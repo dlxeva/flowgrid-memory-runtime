@@ -184,7 +184,7 @@ async function executeAction(db, project, body) {
       "Avoid KOL-heavy launch promotion. KOL launch requires attributable conversion evidence.");
     await db.query(
       `UPSERT INTO handoffs (project_id, active_frame, updated_at)
-       VALUES ($1, 'D-001 is confirmed and protected by a conversion-evidence reversal condition.', now())`,
+       VALUES ($1, 'Continue returning-player activation under D-001; do not start KOL-heavy promotion without qualifying conversion evidence.', now())`,
       [project.id],
     );
     await audit(db, project.id, "judgment_confirmed", "D-001", { source: source.source_key });
@@ -299,7 +299,7 @@ async function executeAction(db, project, body) {
     await db.query(
       `UPSERT INTO handoffs (project_id, active_frame, updated_at)
        VALUES ($1, $2, now())`,
-      [project.id, `Current confirmed judgment: ${next.rows[0].decision_key}`],
+      [project.id, `Continue under ${next.rows[0].decision_key}: ${body.title ?? pending.proposal}.`],
     );
     await audit(db, project.id, "judgment_superseded", next.rows[0].decision_key, {
       superseded: pending.decision_key,

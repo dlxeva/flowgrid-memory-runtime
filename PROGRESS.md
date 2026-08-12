@@ -13,12 +13,21 @@
 - Published the browser demo at `https://dlxeva.github.io/flowgrid-memory-runtime/`; verified HTTP 200, the deployed API URL in the static bundle, and the absence of database URL and runtime write token strings.
 - Rebuilt the editable V3 ChatCut visual timeline in the 人工智障研究所 archive style: the seal is brand-only, pending revisions use seal red, evidence uses signal blue, and state-transition lines are explicit and reviewed.
 
+## 2026-08-13
+
+- Added a shared deterministic Continuation Gate that compiles one source-backed action from the active handoff and sole confirmed judgment.
+- Kept pending proposals visible but blocked from action authority; stale handoffs, duplicate confirmed judgments, and proposals against non-active state now fail closed.
+- Added the gate to local browser state, cloud snapshot normalization, and Lambda snapshots without adding a model or package dependency.
+- Added an eight-case invariant evaluation plus browser, cloud, and Lambda tests.
+- Verified the full local interaction: D-001 remains active through a pending revision, and the action advances to D-002 only after qualifying evidence.
+- Rechecked the public Pages URL and the project-scoped Lambda read endpoint. Both remain reachable; the deployed response is the prior schema until a separately approved deployment.
+
 ## Next
 
-- Replace the legacy disclosure voice clip with the deployed-runtime wording, export V3, and publish the submission evidence.
+- Obtain owner approval for push, Pages publication, Lambda deployment, and any public submission or video replacement.
 - Delete the stack and SAM packaging artifacts after the hackathon demonstration window.
 
 ---
 
 *Created: 2026-07-18T18:28:52*
-*Last Updated: 2026-07-19T02:12:00+08:00*
+*Last Updated: 2026-08-13T03:05:00+08:00*

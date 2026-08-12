@@ -43,3 +43,13 @@ The managed MCP `create_table` interface permits vector-index creation inside `C
 - Public endpoint: `https://ie23uv52be.execute-api.us-east-1.amazonaws.com/demo/runtime/`
 
 See [DEPLOYED_RUNTIME.md](DEPLOYED_RUNTIME.md) for the exact lifecycle sequence, public-browser boundary, and cleanup plan.
+
+## Public availability recheck
+
+- Date: 2026-08-13
+- GitHub Pages: HTTP 200
+- Project-scoped runtime read: HTTP 200 for `smoke-1784397663751`
+- Returned state: `D-001` superseded, `P-001` applied, and `D-002` confirmed with source and audit references intact
+- Bare runtime route: HTTP 404 `Project not found`, as expected because it has no project scope
+
+This recheck confirms that the submitted synthetic lifecycle remains available. The deployed response predates the Continuation Gate field added in the current local iteration; cloud validation of that field requires a separately approved deployment.
